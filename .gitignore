@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.env
+credentials.json
+oa-tokens.json
+qr.png
