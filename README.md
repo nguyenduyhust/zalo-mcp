@@ -26,7 +26,7 @@ npm run build
    File QR mở ra tự động (lưu ở `~/.zalo-mcp/qr.png`). Quét bằng app Zalo trên điện thoại và xác nhận. Session được lưu ở `~/.zalo-mcp/credentials.json` (quyền 600, **đừng chia sẻ file này**).
 2. Khi file credentials tồn tại, các tool `zalo_personal_*` được bật tự động.
 
-**Đọc tin nhắn:** Zalo không có API inbox đầy đủ cho tài khoản cá nhân. Server mở một websocket listener để lưu tin nhắn đến/đi **kể từ lúc server chạy** (tối đa 200 tin mỗi hội thoại, chỉ trong bộ nhớ). Lịch sử nhóm cũ hơn lấy qua `zalo_personal_get_group_history`.
+**Đọc tin nhắn:** Zalo không có API inbox đầy đủ cho tài khoản cá nhân. Server mở một websocket listener để lưu tin nhắn đến/đi **kể từ lúc server chạy** (tối đa 200 tin mỗi hội thoại, chỉ trong bộ nhớ). Lịch sử nhóm lấy qua `zalo_personal_get_group_history` (kho tin nhắn đám mây của Zalo, có phân trang). Lưu ý: phiên Zalo Web mới đăng nhập thường **chưa có lịch sử** cho đến khi được đồng bộ từ điện thoại, nên tool này có thể trả về rỗng.
 
 Mỗi tài khoản chỉ có **một** web listener: mở Zalo Web trên trình duyệt sẽ ngắt listener của server (và ngược lại). Đặt `ZALO_PERSONAL_LISTEN=false` nếu bạn cần dùng Zalo Web song song. Khi listener đã bị ngắt, gọi `zalo_personal_status` với `reconnectListener: true` để kết nối lại.
 
