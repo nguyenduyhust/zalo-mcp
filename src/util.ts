@@ -31,7 +31,7 @@ export function checkAttachmentPath(p: string): string {
   const secrets = [config.personal.credentialsPath, config.oa.tokensPath].map((f) =>
     fs.existsSync(f) ? fs.realpathSync(f) : f,
   );
-  if (isInside(real, dataDir) || secrets.includes(real)) throw new Error(`Refusing to send zalo-mcp's own data: ${p}`);
+  if (isInside(real, dataDir) || secrets.some((f) => isInside(real, f))) throw new Error(`Refusing to send zalo-mcp's own data: ${p}`);
   if (config.attachmentDirs.length && !config.attachmentDirs.some((d) => isInside(real, fs.existsSync(d) ? fs.realpathSync(d) : d)))
     throw new Error(`File is outside ZALO_ATTACHMENT_DIRS: ${p}`);
   return real;
