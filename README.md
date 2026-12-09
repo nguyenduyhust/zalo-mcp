@@ -26,7 +26,9 @@ npm run build
    File QR mở ra tự động (lưu ở `~/.zalo-mcp/qr.png`). Quét bằng app Zalo trên điện thoại và xác nhận. Session được lưu ở `~/.zalo-mcp/credentials.json` (quyền 600, **đừng chia sẻ file này**).
 2. Khi file credentials tồn tại, các tool `zalo_personal_*` được bật tự động.
 
-**Đọc tin nhắn:** Zalo không có API inbox đầy đủ cho tài khoản cá nhân. Server mở một websocket listener để lưu tin nhắn đến/đi **kể từ lúc server chạy** (tối đa 200 tin mỗi hội thoại, chỉ trong bộ nhớ). Lịch sử nhóm lấy qua `zalo_personal_get_group_history` (kho tin nhắn đám mây của Zalo, có phân trang). Lưu ý: phiên Zalo Web mới đăng nhập thường **chưa có lịch sử** cho đến khi được đồng bộ từ điện thoại, nên tool này có thể trả về rỗng.
+**Đọc tin nhắn:** Zalo không có API inbox đầy đủ cho tài khoản cá nhân. Server giữ tin nhắn trong bộ nhớ (tối đa 500 tin mỗi hội thoại) từ hai nguồn:
+- websocket listener: tin nhắn đến/đi **kể từ lúc server chạy**;
+- `zalo_personal_sync_history`: đồng bộ lịch sử N ngày gần nhất (mặc định 14) từ điện thoại, như nút "Đồng bộ tin nhắn" của Zalo Web. Bạn phải **chấp nhận yêu cầu trên app Zalo** trong vòng 2 phút. Dữ liệu mất khi server tắt, nên cần đồng bộ lại mỗi phiên. Lịch sử nhóm lấy qua `zalo_personal_get_group_history` (kho tin nhắn đám mây của Zalo, có phân trang). Lưu ý: phiên Zalo Web mới đăng nhập thường **chưa có lịch sử** cho đến khi được đồng bộ từ điện thoại, nên tool này có thể trả về rỗng.
 
 Mỗi tài khoản chỉ có **một** web listener: mở Zalo Web trên trình duyệt sẽ ngắt listener của server (và ngược lại). Đặt `ZALO_PERSONAL_LISTEN=false` nếu bạn cần dùng Zalo Web song song. Khi listener đã bị ngắt, gọi `zalo_personal_status` với `reconnectListener: true` để kết nối lại.
 
@@ -90,7 +92,7 @@ Claude Desktop (`claude_desktop_config.json`):
 | `ZALO_READ_ONLY` | `false` | `true` để tắt mọi tool gửi/thay đổi dữ liệu |
 | `ZALO_PERSONAL_ENABLED` | tự động (có credentials) | Ép bật/tắt nhóm tool cá nhân |
 | `ZALO_PERSONAL_LISTEN` | `true` | Mở listener để nhận tin nhắn mới |
-| `ZALO_PERSONAL_BUFFER_SIZE` | `200` | Số tin lưu mỗi hội thoại |
+| `ZALO_PERSONAL_BUFFER_SIZE` | `500` | Số tin lưu mỗi hội thoại |
 | `ZALO_CREDENTIALS_PATH` | `$ZALO_MCP_DIR/credentials.json` | File session cá nhân |
 | `ZALO_OA_ENABLED` | tự động (có token) | Ép bật/tắt nhóm tool OA |
 | `ZALO_OA_APP_ID`, `ZALO_OA_SECRET_KEY` | | App Zalo (cần để làm mới token và `oa-login`) |
@@ -111,7 +113,8 @@ Claude Desktop (`claude_desktop_config.json`):
 | `zalo_personal_get_group` | Chi tiết nhóm và thành viên |
 | `zalo_personal_find_user` | Tìm người dùng theo SĐT |
 | `zalo_personal_get_user` | Hồ sơ người dùng theo id |
-| `zalo_personal_list_conversations` | Hội thoại có tin nhắn từ lúc server chạy |
+| `zalo_personal_sync_history` | Đồng bộ lịch sử tin nhắn từ điện thoại (cần xác nhận trên app) |
+| `zalo_personal_list_conversations` | Hội thoại trong buffer (kèm tên người/nhóm) |
 | `zalo_personal_get_messages` | Tin nhắn trong buffer (lọc theo hội thoại/thời gian) |
 | `zalo_personal_get_group_history` | Lịch sử tin nhắn nhóm từ server Zalo |
 | `zalo_personal_send_message` ✍️ | Gửi tin nhắn (kèm file) tới người dùng hoặc nhóm |

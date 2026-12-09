@@ -24,7 +24,7 @@ export const config = {
     /** Keep a websocket listener open to buffer incoming messages. */
     listen: envBool("ZALO_PERSONAL_LISTEN", true),
     /** Buffer size, per conversation. */
-    bufferSize: Math.max(1, Number(process.env.ZALO_PERSONAL_BUFFER_SIZE) || 200),
+    bufferSize: Math.max(1, Number(process.env.ZALO_PERSONAL_BUFFER_SIZE) || 500),
   },
   oa: {
     appId: process.env.ZALO_OA_APP_ID || "",
