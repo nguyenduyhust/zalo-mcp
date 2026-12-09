@@ -66,13 +66,13 @@ claude mcp add zalo -- node /đường/dẫn/zalo-mcp/dist/index.js
 claude mcp add zalo -e ZALO_OA_APP_ID=... -e ZALO_OA_SECRET_KEY=... -- node /đường/dẫn/zalo-mcp/dist/index.js
 ```
 
-Claude Desktop (`claude_desktop_config.json`):
+Claude Desktop: sửa `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`), rồi thoát hẳn và mở lại Claude Desktop.
 
 ```json
 {
   "mcpServers": {
     "zalo": {
-      "command": "node",
+      "command": "/đường/dẫn/tuyệt/đối/tới/node",
       "args": ["/đường/dẫn/zalo-mcp/dist/index.js"],
       "env": {
         "ZALO_OA_APP_ID": "...",
@@ -83,12 +83,36 @@ Claude Desktop (`claude_desktop_config.json`):
 }
 ```
 
+Claude Desktop không đọc PATH của shell, nên `command` phải là đường dẫn đầy đủ tới `node` (xem bằng `which node` trên macOS/Linux, `where node` trên Windows), nhất là khi Node được cài qua nvm.
+
+Đừng chạy server với cùng một tài khoản cá nhân ở hai client cùng lúc (xem phần listener ở trên); nếu cần, đặt `ZALO_PERSONAL_LISTEN=false` ở một bên.
+
+## Windows
+
+Code hỗ trợ Windows (Node.js 18+) nhưng **chưa được chạy thử trên Windows**; các lệnh giống hệt: `npm install`, `npm run build`, `node dist\index.js login`.
+
+- Dữ liệu lưu ở `%USERPROFILE%\.zalo-mcp\`. Windows không áp dụng quyền file kiểu `600`: `credentials.json` được bảo vệ bởi quyền mặc định của thư mục người dùng, đừng đặt `ZALO_MCP_DIR` vào thư mục dùng chung.
+- `ZALO_ATTACHMENT_DIRS` phân cách bằng `;`, ví dụ `C:\Users\me\Downloads;D:\share`.
+- Trong `claude_desktop_config.json`, dấu `\` phải viết gấp đôi:
+
+```json
+{
+  "mcpServers": {
+    "zalo": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": ["C:\\Users\\me\\zalo-mcp\\dist\\index.js"],
+      "env": { "ZALO_ATTACHMENT_DIRS": "C:\\Users\\me\\Downloads" }
+    }
+  }
+}
+```
+
 ## Biến môi trường
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `ZALO_MCP_DIR` | `~/.zalo-mcp` | Thư mục lưu credentials/token |
-| `ZALO_ATTACHMENT_DIRS` | (không giới hạn) | Danh sách thư mục (phân cách bằng `:`) được phép đính kèm file |
+| `ZALO_ATTACHMENT_DIRS` | (không giới hạn) | Danh sách thư mục được phép đính kèm file, phân cách bằng `:` (macOS/Linux) hoặc `;` (Windows) |
 | `ZALO_READ_ONLY` | `false` | `true` để tắt mọi tool gửi/thay đổi dữ liệu |
 | `ZALO_PERSONAL_ENABLED` | tự động (có credentials) | Ép bật/tắt nhóm tool cá nhân |
 | `ZALO_PERSONAL_LISTEN` | `true` | Mở listener để nhận tin nhắn mới |
